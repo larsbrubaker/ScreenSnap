@@ -23,8 +23,8 @@ keywords = ["screenshot", "screen-capture", "greenshot", "gui", "agg-gui"]
 categories = ["multimedia::images", "gui"]
 
 [workspace.dependencies]
-agg-gui = "0.6.0"
-agg-gui-shell = "0.8.0"
+agg-gui = "0.8.2"
+agg-gui-shell = "0.10.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

@@ -225,7 +225,7 @@ mod tests {
     fn template_is_black_with_alpha_only() {
         let s = 44;
         let img = template_rgba(s);
-        for px in img.chunks_exact(4) {
+        for px in img.as_chunks::<4>().0 {
             assert_eq!(&px[..3], &[0, 0, 0], "a template image carries alpha only");
         }
         // Background between the corners is clear.
