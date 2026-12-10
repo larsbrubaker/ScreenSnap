@@ -1,0 +1,28 @@
+# Release builds of Screen Snap, through the rust-apps family's shared release workflow in
+# NativeInstaller: a macOS universal zip of ScreenSnap.app (it runs only on the Mac for now).
+#
+# A tag `v*` (matching the workspace version) builds it and publishes a GitHub Release.
+# A manual run (workflow_dispatch) only builds the package and keeps it as a workflow artifact.
+#
+# The bundle id is com.larsbrubaker.screensnap, the same as scripts/bundle-mac.sh makes.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: larsbrubaker/NativeInstaller/.github/workflows/rust-app-release.yml@main
+    with:
+      name: ScreenSnap
+      id: screensnap
+      package: screensnap-native
+      bin: screensnap
+      siblings: agg-gui agg-rust tess2-rust
+      png: assets/icon/screensnap-1024.png
+      platforms: macos
