@@ -1,0 +1,4 @@
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Screen Snap freezes the screen so you can select the part to capture.</string>

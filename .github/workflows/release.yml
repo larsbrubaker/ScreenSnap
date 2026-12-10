@@ -26,3 +26,6 @@ jobs:
       siblings: agg-gui agg-rust tess2-rust
       png: assets/icon/screensnap-1024.png
       platforms: macos
+      # Info.plist keys the shared bundle lacks, copied from packaging/macos/Info.plist: keep
+      # the menu-bar app out of the Dock, and the Screen Recording permission's text.
+      macos-plist-extra: packaging/macos/Info-extra.plist
