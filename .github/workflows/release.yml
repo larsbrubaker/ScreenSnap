@@ -29,3 +29,7 @@ jobs:
       # Info.plist keys the shared bundle lacks, copied from packaging/macos/Info.plist: keep
       # the menu-bar app out of the Dock, and the Screen Recording permission's text.
       macos-plist-extra: packaging/macos/Info-extra.plist
+    # The app's CrashReporter ingest key: compiled into the release build, and used to upload
+    # its symbols. Without it the release still builds, but never sends crash reports.
+    secrets:
+      CRASH_REPORTER_KEY: ${{ secrets.CRASH_REPORTER_KEY }}

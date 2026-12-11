@@ -43,5 +43,24 @@ pub const APP_NAME: &str = "Screen Snap";
 
 /// Build the whole app over `state`. Call [`install_theme_and_fonts`] first.
 pub fn build_app(state: AppState, fonts: Fonts) -> App {
-    App::new(ui::build_root(state, fonts))
+    build_app_with(state, fonts, Vec::new())
+}
+
+/// [`build_app`] with `overlays` stacked above the app: sheets a shell owns, such as the native
+/// shell's crash-report prompt (the crash reporter is native-only, so the core does not
+/// depend on it).
+pub fn build_app_with(
+    state: AppState,
+    fonts: Fonts,
+    overlays: Vec<Box<dyn agg_gui::Widget>>,
+) -> App {
+    let mut root = ui::build_root(state, fonts);
+    if !overlays.is_empty() {
+        let mut stack = agg_gui::Stack::new().add(root);
+        for overlay in overlays {
+            stack = stack.add(overlay);
+        }
+        root = Box::new(stack);
+    }
+    App::new(root)
 }

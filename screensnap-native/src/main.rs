@@ -22,6 +22,10 @@
 //! painted frames and exits — with `--capture-now` that is the overlay, with
 //! `--settings` the settings window; `SCREENSNAP_LOG_TIMING=1` prints capture
 //! times.
+//!
+//! A panic is saved by the `crash-report` crate beside the settings; the next
+//! start sends it (when the user chose "always") or opens the settings window
+//! with the crate's prompt over it, since the app otherwise starts hidden.
 
 mod capture;
 mod events;
@@ -39,7 +43,7 @@ use std::sync::Arc;
 use agg_gui_shell::winit::window::Theme;
 use agg_gui_shell::{RedrawPolicy, ShellConfig, ShellError};
 use screensnap_core::capture::RgbaImage;
-use screensnap_core::{build_app, install_theme_and_fonts, AppState, APP_NAME};
+use screensnap_core::{build_app_with, install_theme_and_fonts, AppState, APP_NAME};
 
 use host::AppHost;
 
@@ -154,6 +158,16 @@ fn run_app(open_settings: bool, capture_now: bool) -> Result<(), ShellError> {
         config = config.with_screenshot(path, frames);
     }
     let settings_dir = persist::settings_dir(screenshot.is_some());
+    // Panic reports go beside the settings and are offered on the next start. Release builds
+    // carry the ingest key (CRASH_REPORTER_KEY, the release workflow's secret); other builds
+    // keep reports but never send them. Screenshot runs have no settings folder and no reports.
+    let reporter = settings_dir.as_ref().map(|dir| {
+        crash_report::install(crash_report::Config::new(
+            env!("CARGO_PKG_VERSION"),
+            option_env!("CRASH_REPORTER_KEY"),
+            dir.clone(),
+        ))
+    });
 
     agg_gui_shell::run(config, move |init| {
         let window = Arc::clone(init.window());
@@ -182,11 +196,30 @@ fn run_app(open_settings: bool, capture_now: bool) -> Result<(), ShellError> {
             }
         };
         let hotkeys = hotkey::HotkeyRegistrar::new();
-        if open_settings || !settings.welcomed {
+        // Reports a previous run left: send them, or ask once (the answer is remembered). The
+        // window starts hidden, so asking opens Settings to put the prompt on screen.
+        let mut overlays = Vec::new();
+        let mut ask = false;
+        if let Some(reporter) = &reporter {
+            match reporter.next_step() {
+                crash_report::NextStep::Send => reporter.send_pending(),
+                crash_report::NextStep::Ask(count) => {
+                    overlays.push(crash_report::prompt::sheet(
+                        reporter,
+                        APP_NAME,
+                        count,
+                        Arc::clone(&fonts.ui),
+                    ));
+                    ask = true;
+                }
+                crash_report::NextStep::Nothing => {}
+            }
+        }
+        if open_settings || ask || !settings.welcomed {
             state.show_settings();
         }
         let host = AppHost::new(state.clone(), window, hotkeys, tray, capture_now);
-        Ok((build_app(state, fonts), host))
+        Ok((build_app_with(state, fonts, overlays), host))
     })
 }
 

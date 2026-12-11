@@ -41,6 +41,9 @@ rfd = "0.17"
 opener = "0.9"
 # The OS config and Pictures directories.
 dirs = "6"
+# Panic reports to the MatterHackers CrashReporter, with the user's consent; the release
+# workflow compiles the ingest key in (CRASH_REPORTER_KEY), so other builds never send.
+crash-report = { version = "0.1", features = ["agg-gui"] }
 
 # AppKit / CoreGraphics through objc2 — the same majors agg-gui-shell, xcap and wgpu
 # already link, so only one copy of each is built.
